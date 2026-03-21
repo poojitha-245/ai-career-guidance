@@ -4,13 +4,14 @@ const nodemailer = require("nodemailer");
 
 // ── Email transporter ──────────────────────────────────────────────────────
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS,
   },
 });
-
 const generateOTP = () =>
   Math.floor(100000 + Math.random() * 900000).toString();
 
