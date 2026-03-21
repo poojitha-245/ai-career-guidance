@@ -2,9 +2,11 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../utils/api";
+import { useAuth } from "../context/AuthContext";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
 
@@ -15,9 +17,17 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const res = await api.post("/auth/register", form);
-      login(res.data.user, res.data.token);
-      toast.success("Registration successful! Welcome 🎉");
-      navigate("/dashboard");
+
+      // If response has token — direct login (no OTP)
+      if (res.data.token) {
+        login(res.data.user, res.data.token);
+        toast.success("Registration successful! Welcome 🎉");
+        navigate("/dashboard");
+      } else {
+        // OTP flow
+        toast.success("OTP sent to your email!");
+        navigate("/verify-otp", { state: { email: form.email } });
+      }
     } catch (err) {
       toast.error(err.response?.data?.message || "Registration failed.");
     } finally {
@@ -46,7 +56,7 @@ export default function RegisterPage() {
             <input name="password" type="password" value={form.password} onChange={handle} placeholder="Min. 6 characters" minLength={6} required />
           </div>
           <button className="btn btn-primary btn-full" disabled={loading}>
-            {loading ? "Sending OTP..." : "Create Account →"}
+            {loading ? "Creating Account..." : "Create Account →"}
           </button>
         </form>
 
