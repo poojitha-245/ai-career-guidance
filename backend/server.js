@@ -10,7 +10,11 @@ const app = express();
 
 // ── Middleware ─────────────────────────────────────────────────────────────
 app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:3000",
+  origin: [
+    "http://localhost:3000",
+    "https://ai-career-guidance-olive.vercel.app",
+    process.env.FRONTEND_URL
+  ],
   credentials: true,
 }));
 app.use(express.json({ limit: "10mb" }));
