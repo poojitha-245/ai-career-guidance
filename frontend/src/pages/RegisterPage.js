@@ -14,9 +14,10 @@ export default function RegisterPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await api.post("/auth/register", form);
-      toast.success("OTP sent to your email!");
-      navigate("/verify-otp", { state: { email: form.email } });
+      const res = await api.post("/auth/register", form);
+      login(res.data.user, res.data.token);
+      toast.success("Registration successful! Welcome 🎉");
+      navigate("/dashboard");
     } catch (err) {
       toast.error(err.response?.data?.message || "Registration failed.");
     } finally {
